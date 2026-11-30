@@ -1,0 +1,40 @@
+# Lab 4: Transfer Learning with ResNet-18
+
+**Course:** MIT8311 Computer Vision, MIVA Open University
+**Lecturer:** Dr Yusuf Abbas Aleshinloye
+**Notebook:** `MIT8311_Lab4_Transfer_Learning.ipynb`
+
+## Aim
+Reuse a ResNet-18 trained on ImageNet. Freeze the backbone. Train only a new final layer to classify two shapes (circle vs square).
+
+## What I did
+1. Loaded ResNet-18 with ImageNet weights and tested it on a dog photo.
+2. Froze all layers and replaced the final layer with `nn.Linear(512, 2)`.
+3. Built a synthetic shapes dataset with OpenCV.
+4. Trained only the new layer (Adam, CrossEntropyLoss).
+5. Tested the model and drew a confusion matrix.
+6. **Extension A:** swapped the shape colours to test for shortcut learning.
+7. **Extension B:** trained the same head on a random (untrained) backbone.
+
+## Results
+| Test | Result |
+|---|---|
+| Pretrained model on dog photo | Samoyed, 88.5% |
+| Trainable parameters | 1,026 of 11,177,538 (0.0092%) |
+| Training time | 2.5 s |
+| Validation accuracy | 100% every epoch |
+| Test accuracy | 100% |
+| Colour-swapped test | 100% (mean confidence 96.9%) |
+| Random-colour model | 100% on all test sets |
+| Random backbone (no ImageNet weights) | 56.5% |
+
+## Key findings
+- Training only 0.01% of the weights gave 100% test accuracy.
+- The colour swap did not fool the model. It learned **shape**, not colour.
+- With a random backbone, accuracy fell to 56.5%, close to guessing. The pretrained features did the real work.
+
+## Conclusion
+Transfer learning gives strong results with little data, little compute and very short training. The value comes from features learned on ImageNet, not from the new layer.
+
+## How to run
+Open the notebook in Google Colab and select **Runtime → Run all**. A GPU is optional.
