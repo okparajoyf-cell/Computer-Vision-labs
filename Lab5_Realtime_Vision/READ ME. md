@@ -1,0 +1,62 @@
+# Lab 5: Real-Time and 3D Vision Systems
+
+**Course:** MIT8311 Computer Vision, MIVA Open University
+**Lecturer:** Dr Yusuf Abbas Aleshinloye
+**Notebook:** `MIT8311_Lab5_Realtime_Vision.ipynb`
+
+## Aim
+Use **YOLOv8-Nano** to find objects in a street scene, then use **MiDaS Small** (monocular depth estimation) to work out how far away each part of the same flat photo is, with no LiDAR or stereo camera.
+
+## What I did
+1. Installed Ultralytics and loaded the pre-trained `yolov8n.pt` (3.2M parameters, 80 COCO classes).
+2. Ran YOLOv8n on `bus.jpg` to get boxes, labels and confidence scores.
+3. Loaded MiDaS Small from `torch.hub` and predicted a relative inverse depth map.
+4. Normalised the depth map (min–max) and coloured it as a heatmap (bright = near).
+5. Showed the Original, Semantic (YOLO) and Geometric (depth) views side by side.
+6. **Extension:** combined boxes with depth to rank objects from near to far (the input AR needs).
+7. **Extension:** checked the expected outcome with numbers (objects vs background, bottom vs top).
+8. **Extension:** measured real-time speed (FPS) on a Tesla T4.
+9. **Extension:** built a 3D point cloud from the depth map.
+10. **Extension:** tested on two more scenes, including a real Lagos street.
+
+## Results
+
+### Detection (bus.jpg)
+6 objects: 4 person, 1 bus, 1 stop sign. Four were strong (0.83–0.87). Two were weak (0.26): a half-visible person, and a probable false "stop sign".
+
+### Depth check
+| Scene | Objects / background | Bottom / top | Result |
+|---|---|---|---|
+| bus.jpg | 7.63 | 4.29 | PASS |
+| zidane.jpg | 10.21 | 4.93 | PASS |
+| Road in Mushin, Lagos | 8.36 | 8.69 | PASS |
+
+### Near-to-far ranking (bus.jpg)
+Person (0.699) → person (0.685) → person (0.582) → person (0.527) → bus (0.503) → stop sign (0.232). All people are ranked in front of the bus, which matches the photo.
+
+### Speed on Tesla T4
+| Model | Mean ms | FPS | Real-time (≥30 FPS)? |
+|---|---|---|---|
+| YOLOv8n | 14.7 | 68.0 | Yes |
+| MiDaS Small | 21.5 | 46.6 | Yes |
+| Full pipeline | 30.9 | 32.3 | Yes (just) |
+
+## Key findings
+- From one flat photo, the pipeline knew **what** was in the scene and **which object was in front**.
+- Depth passed every check on all three scenes.
+- Both models together run at 32.3 FPS, only just above real-time.
+- On the crowded Lagos street, YOLOv8n found many cars and people but with lower confidence (often 0.25–0.6).
+- MiDaS depth is **relative**, not in metres.
+
+## Conclusion
+YOLOv8n and MiDaS together turn a single 2D image into the semantic and depth inputs that AR headsets and self-driving cars need, and they do it in real time on a T4 GPU. To use it in the real world, you would need metric depth and a stronger detector for crowded scenes.
+
+## How to run
+Open the notebook in Google Colab. Select **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**.
+
+## View the full notebook
+[Open in nbviewer](https://nbviewer.org/github/okparajoyf-cell/Computer-Vision-labs/blob/main/Lab5_Realtime_Vision/MIT8311_Lab5_Realtime_Vision.ipynb)
+
+## Credits
+- Lagos photo: "A road in Mushin, Lagos" by Kaizenify, CC BY-SA 4.0, via Wikimedia Commons.
+- YOLOv8: Ultralytics (Jocher et al., 2023). MiDaS: Ranftl et al. (2022), IEEE TPAMI.
